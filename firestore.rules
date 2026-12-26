@@ -1,0 +1,255 @@
+rules_version = '2';
+
+// The browser talks to the database directly, so every promise the app makes is enforced here.
+//
+// users/{uid}                        whether a person is a customer or an owner
+// restaurants/{owner}                one per owner; the document id is the owner's account id
+// restaurants/{id}/bookings/{b}      a booking, visible to that owner and the guest who made it
+// restaurants/{id}/blocks/{t_n}      table t is taken for half-hour n (counted from 1970); no names
+// restaurants/{id}/days/{guest_n}    the booking a guest holds on day n; one per guest per day
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Google or email accounts only. Other ways in are refused even if switched on in the console.
+    function signedIn() { return request.auth != null && request.auth.token.firebase.sign_in_provider in ['google.com', 'password']; }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function active(status) { return status in ['booked', 'seated']; }
+
+    match /users/{uid} {
+      allow get, delete: if signedIn() && request.auth.uid == uid;
+      // Chosen once. There is no way to change it.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['role'])
+        && request.resource.data.role in ['customer', 'owner'];
+      // When they last read their notifications. The role stays as it is.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+        && request.resource.data.seen == request.time;
+    }
+
+    // Lets guests list their own bookings across every restaurant.
+    match /{path=**}/bookings/{id} {
+      allow read: if signedIn() && resource.data.guest == request.auth.uid;
+    }
+
+    match /restaurants/{rid} {
+      function isOwner() { return signedIn() && request.auth.uid == rid; }
+      function inside(name, id) { return /databases/$(database)/documents/restaurants/$(rid)/$(name)/$(id); }
+
+      function place() { return get(/databases/$(database)/documents/restaurants/$(rid)).data; }
+
+      // The names of the records a booking holds: one for each half-hour, up to six.
+      // Worked out once per check, because a rule may only evaluate 1,000 expressions.
+      function keys(b) {
+        let t = string(b.table) + '_';
+        let n = int(b.start.toMillis() / 1800000);
+        return [t + string(n), t + string(n + 1), t + string(n + 2), t + string(n + 3), t + string(n + 4), t + string(n + 5)][0:b.get('slots', 3)];
+      }
+      function held(k, i, id) { return i >= k.size() || getAfter(inside('blocks', k[i])).data.booking == id; }
+      function holds(k, id) {
+        return held(k, 0, id) && held(k, 1, id) && held(k, 2, id) && held(k, 3, id) && held(k, 4, id) && held(k, 5, id);
+      }
+      // A record the booking no longer uses must be gone, or belong to someone else.
+      function freed(k, kept, i, id) {
+        return i >= k.size() || k[i] in kept || !existsAfter(inside('blocks', k[i])) || getAfter(inside('blocks', k[i])).data.booking != id;
+      }
+      function released(old, kept, id) {
+        let k = keys(old);
+        return freed(k, kept, 0, id) && freed(k, kept, 1, id) && freed(k, kept, 2, id) && freed(k, kept, 3, id)
+          && freed(k, kept, 4, id) && freed(k, kept, 5, id);
+      }
+
+      // After a change, an open booking holds its records and has let go of any it no longer uses.
+      // The new names are worked out once and used for both.
+      function records(old, b, id) {
+        let k = active(b.status) ? keys(b) : [];
+        return (k.size() == 0 || holds(k, id)) && released(old, k, id);
+      }
+
+      // What the restaurant's own clock reads at a moment.
+      function localTime(p, start) {
+        let ms = start.toMillis();
+        let c = p.clocks;
+        let offset = ms >= c[4].from ? c[4].offset : ms >= c[3].from ? c[3].offset : ms >= c[2].from ? c[2].offset
+          : ms >= c[1].from ? c[1].offset : c[0].offset;
+        return timestamp.value(ms + offset * 60000);
+      }
+      // The calendar date of a local time, as days since 1970. The local time is worked out once per check
+      // and passed in, because a rule may only evaluate 1,000 expressions.
+      function dayNumber(local) { return int(local.toMillis() / 86400000); }
+      function holdsDay(b, id) { return getAfter(inside('days', b.guest + '_' + string(b.day))).data.booking == id; }
+
+      // Opening hours and closed dates, worked out on the restaurant's own clock.
+      function open(p, local) {
+        let day = string(local.dayOfWeek());
+        let minute = local.hours() * 60 + local.minutes();
+        return day in p.hours && minute >= p.hours[day][0] && minute <= p.hours[day][1]
+          && !(dayNumber(local) in p.holidays);
+      }
+
+      // Rules can't look inside each item of a list, so only the sizes are checked here.
+      function validRoom(m) {
+        return m.keys().hasOnly(['shape', 'areas', 'fixtures']) && m.shape in ['rect', 'l', 'round', 'boat']
+          && m.areas is list && m.areas.size() <= 6 && m.fixtures is list && m.fixtures.size() <= 30;
+      }
+      // Colours go straight into the page's styles, so they must be plain colours.
+      function colour(c, key) { return !(key in c) || (c[key] is string && c[key].matches('#[0-9a-fA-F]{6}')); }
+      function validCustom(c) {
+        return c.keys().hasOnly(['page', 'panel', 'button', 'floor', 'font'])
+          && colour(c, 'page') && colour(c, 'panel') && colour(c, 'button') && colour(c, 'floor')
+          && (!('font' in c) || c.font in ['sofia', 'gabarito', 'yeseva', 'limelight', 'bodoni', 'marcellus', 'alfa', 'pacifico']);
+      }
+
+      function validRestaurant(r) {
+        return r.keys().hasOnly(['name', 'about', 'address', 'city', 'phone', 'timezone', 'hour12', 'style', 'hours', 'holidays',
+            'clocks', 'stay', 'maxParty', 'ahead', 'tables', 'listed', 'room', 'custom'])
+          && (!('room' in r) || validRoom(r.room)) && (!('custom' in r) || validCustom(r.custom))
+          && r.get('listed', false) is bool
+          && r.name is string && r.name.trim().size() > 0 && r.name.size() <= 40
+          && r.about is string && r.about.size() <= 200 && r.address is string && r.address.size() <= 120
+          && r.city is string && r.city.size() <= 60 && r.phone is string && r.phone.size() <= 24
+          && r.timezone in ['Europe/London', 'Europe/Dublin', 'Europe/Lisbon', 'Europe/Madrid', 'Europe/Paris', 'Europe/Berlin',
+            'Europe/Rome', 'Europe/Athens', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
+            'America/Toronto', 'America/Vancouver', 'Australia/Sydney', 'Australia/Melbourne', 'Australia/Brisbane',
+            'Australia/Perth', 'Pacific/Auckland']
+          && r.hour12 is bool && r.style in ['deck', 'garden', 'paper', 'paris', 'trattoria', 'taverna', 'pub', 'diner']
+          && r.hours is map && r.hours.keys().hasOnly(['1', '2', '3', '4', '5', '6', '7'])
+          && r.holidays is list && r.holidays.size() <= 100
+          && r.clocks is list && r.clocks.size() == 5
+          && r.stay in [60, 90, 120, 150, 180] && r.maxParty is int && r.maxParty >= 1 && r.maxParty <= 12
+          && r.ahead in [7, 14, 30, 60]
+          && r.tables is map && r.tables.size() >= 1 && r.tables.size() <= 20;
+      }
+
+      // Signed-in people with the link can see a restaurant. Only those whose owner asked can be listed.
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.listed == true && request.query.limit <= 60;
+      allow create: if isOwner() && role() == 'owner' && validRestaurant(request.resource.data);
+      allow update: if isOwner() && validRestaurant(request.resource.data);
+      allow delete: if isOwner();
+
+      match /bookings/{id} {
+        allow read: if isOwner();
+
+        function words(b) {
+          return b.name is string && b.name.trim().size() > 0 && b.name.size() <= 40
+            && b.note is string && b.note.size() <= 200 && b.phone is string && b.phone.size() <= 24;
+        }
+        // Table, party and time. Only checked when they change, so a later change to the room or
+        // the booking rules never stops an existing booking being seated, finished or annotated.
+        function fits(p, b) {
+          return b.table is int && string(b.table) in p.tables
+            && b.party is int && b.party >= 1 && b.party <= p.tables[string(b.table)].seats
+            && b.start is timestamp && b.start.toMillis() % 1800000 == 0;
+        }
+        // What a guest may ask for. Owners can also take walk-ins and calls outside these limits.
+        function allowed(p, b, local) {
+          return b.party <= p.maxParty && b.start > request.time
+            && b.start < request.time + duration.value(p.ahead, 'd')
+            && open(p, local);
+        }
+        function ownersTimes(b) { return b.start > request.time - duration.value(2, 'd') && b.start < request.time + duration.value(400, 'd'); }
+
+        // What the other side is told about. Nobody can write it in someone else's name, or back-date it.
+        function news(b, by, kinds) {
+          return b.news.size() == 3 && b.news.at == request.time && b.news.by == by && b.news.kind in kinds;
+        }
+
+        function guestCreate(p, b, local) { return allowed(p, b, local) && b.day == dayNumber(local); }
+        function validNew(p, b) {
+          return b.keys().hasOnly(['name', 'party', 'table', 'start', 'slots', 'status', 'guest', 'phone', 'note', 'news', 'day'])
+            && (!('news' in b) || news(b, isOwner() ? 'restaurant' : 'guest', ['new']))
+            && words(b) && fits(p, b) && b.status == 'booked' && b.guest == request.auth.uid && b.slots == p.stay / 30
+            && (isOwner() ? ownersTimes(b) && !('day' in b)
+              : role() == 'customer' && b.phone == '' && guestCreate(p, b, localTime(p, b.start)));
+        }
+        // A booking is only accepted together with all of its half-hour records.
+        // A guest's booking also claims their one booking for that day.
+        allow create: if signedIn() && validNew(place(), request.resource.data) && holds(keys(request.resource.data), id)
+          && (isOwner() || holdsDay(request.resource.data, id));
+
+        // A rule may only evaluate 1,000 expressions, and moving a long booking comes close. So each side
+        // checks only what it can change, and nothing is worked out twice.
+        function moved(fields) { return fields.hasAny(['table', 'start', 'party']); }
+        function ownerChange(old, b) {
+          let fields = b.diff(old).affectedKeys();
+          return fields.hasOnly(['status', 'table', 'start', 'party', 'name', 'phone', 'note', 'news', 'day'])
+            && (!('news' in fields) || news(b, 'restaurant', ['changed', 'cancelled']))
+            && b.status in ['booked', 'seated', 'done', 'no_show', 'cancelled']
+            && (!active(b.status) || (words(b) && (!moved(fields) || fits(place(), b))))
+            && (b.start == old.start || ownersTimes(b));
+        }
+        // Guests can cancel, or change the time, party, table or note of a booking that hasn't started.
+        // A new time, table or party has to be allowed. A new day claims that day instead.
+        function guestMove(old, b, id, fields, p, local) {
+          return (!moved(fields) || (fits(p, b) && allowed(p, b, local)))
+            && (!fields.hasAny(['start', 'day'])
+              || (b.day == dayNumber(local) && (b.day == old.get('day', -1) || holdsDay(b, id))));
+        }
+        function guestChange(old, b, id) {
+          let fields = b.diff(old).affectedKeys();
+          let p = place();
+          return old.guest == request.auth.uid
+            && (!('news' in fields) || news(b, 'guest', ['changed', 'cancelled']))
+            && ((b.status == 'cancelled' && fields.hasOnly(['status', 'news']))
+              || (old.status == 'booked' && b.status == 'booked' && old.start > request.time
+                && fields.hasOnly(['table', 'start', 'party', 'note', 'news', 'day']) && b.note is string && b.note.size() <= 200
+                && guestMove(old, b, id, fields, p, localTime(p, b.start))));
+        }
+        allow update: if signedIn() && active(resource.data.status)
+          && (request.auth.uid == rid ? ownerChange(resource.data, request.resource.data) : guestChange(resource.data, request.resource.data, id))
+          && records(resource.data, request.resource.data, id);
+
+        // A guest can clear a cancelled booking off their own list. The restaurant keeps its record.
+        allow update: if signedIn() && resource.data.guest == request.auth.uid && resource.data.status == 'cancelled'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+          && request.resource.data.hidden == true;
+
+        // Owners delete cancelled and no-show bookings, or anything once they have removed the restaurant.
+        // Guests can erase their own data. Either way the table must be let go at the same time.
+        allow delete: if signedIn()
+          && (isOwner()
+            ? resource.data.status in ['cancelled', 'no_show'] || !existsAfter(/databases/$(database)/documents/restaurants/$(rid))
+            : resource.data.guest == request.auth.uid)
+          && released(resource.data, [], id);
+      }
+
+      // One booking per guest per day. A record only counts while the booking it names is still open
+      // on that day, so cancelling, finishing or moving a booking frees the day with no extra write.
+      match /days/{key} {
+        function mine() { return isOwner() || key.matches(request.auth.uid + '_.*'); }
+        function live(id, day) {
+          return existsAfter(inside('bookings', id)) && active(getAfter(inside('bookings', id)).data.status)
+            && getAfter(inside('bookings', id)).data.get('day', -1) == day;
+        }
+        function claims(id) {
+          let b = getAfter(inside('bookings', id)).data;
+          return b.guest == request.auth.uid && active(b.status) && key == b.guest + '_' + string(b.day)
+            && (resource == null || resource.data.booking == id || !live(resource.data.booking, b.day));
+        }
+        allow get: if signedIn() && mine();
+        allow create, update: if signedIn()
+          && request.resource.data.keys().hasOnly(['booking']) && claims(request.resource.data.booking);
+        allow delete: if signedIn() && mine()
+          && (resource == null || !live(resource.data.booking, int(key.split('_')[1])));
+      }
+
+      // The double-booking guard. A record can be created or released, never overwritten,
+      // so the second guest to reach for the same table and time is refused.
+      match /blocks/{key} {
+        function validBlock(b, at) {
+          return active(b.status) && (b.guest == request.auth.uid || isOwner()) && key in keys(b)
+            && key == string(b.table) + '_' + string(int(at.toMillis() / 1800000));
+        }
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['booking', 'at'])
+          && validBlock(getAfter(inside('bookings', request.resource.data.booking)).data, request.resource.data.at);
+        allow delete: if signedIn()
+          && (!existsAfter(inside('bookings', resource.data.booking))
+            || !active(getAfter(inside('bookings', resource.data.booking)).data.status)
+            || !(key in keys(getAfter(inside('bookings', resource.data.booking)).data)));
+      }
+    }
+  }
+}

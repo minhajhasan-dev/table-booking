@@ -1,0 +1,332 @@
+@import 'tailwindcss';
+
+/* Tokens. Every look sets the same names, so components never ask which one is on. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+}
+[data-style='app'] {
+  --ground: #eef1f4; --ink: #12263a; --surface: #fff; --panel: #fff; --panel-ink: #12263a; --go: #f5ad1b; --go-ink: #12263a;
+  --radius: 6px; --panel-radius: 10px; --body: 'Sofia Sans', sans-serif;
+  --display: 700 clamp(30px, 4vw, 40px)/1.05 'Sofia Sans Extra Condensed', sans-serif; --brand: 700 25px/1.15 'Sofia Sans Extra Condensed', sans-serif;
+  --hero: var(--display);
+  --plan-name: 700 21px 'Sofia Sans'; --plan-note: 700 15px 'Sofia Sans'; --plan-big: 700 34px 'Sofia Sans Extra Condensed';
+}
+[data-style='deck'] {
+  --ground: #cfe0e0; --ink: #0d3444; --surface: #f4f8f8; --panel: #fff; --panel-ink: #0d3444; --go: #f5ad1b; --go-ink: #0d3444;
+  --radius: 3px; --panel-radius: 6px; --body: 'Sofia Sans', sans-serif;
+  --display: 700 clamp(38px, 5vw, 48px)/1 'Sofia Sans Extra Condensed', sans-serif; --brand: 700 30px/1.1 'Sofia Sans Extra Condensed', sans-serif;
+  --hero: 700 clamp(58px, 8.4vw, 122px)/.9 'Sofia Sans Extra Condensed', sans-serif;
+  --plan-name: 700 21px 'Sofia Sans'; --plan-note: 700 15px 'Sofia Sans'; --plan-big: 700 34px 'Sofia Sans Extra Condensed';
+}
+[data-style='garden'] {
+  --ground: #d9e9b8; --ink: #163d2a; --surface: #f3f9e3; --panel: #1d5438; --panel-ink: #fff; --go: #ff8b3d; --go-ink: #163d2a;
+  --radius: 22px; --panel-radius: 26px; --body: 'Gabarito', sans-serif;
+  --display: 700 clamp(32px, 4.4vw, 42px)/1.05 'Gabarito', sans-serif; --brand: 700 25px/1.2 'Gabarito', sans-serif;
+  --hero: 700 clamp(46px, 6.3vw, 92px)/.98 'Gabarito', sans-serif;
+  --plan-name: 700 21px 'Gabarito'; --plan-note: 700 15px 'Gabarito'; --plan-big: 700 27px 'Gabarito';
+}
+[data-style='paper'] {
+  --ground: #e9eef2; --ink: #4a1019; --surface: #fff; --panel: #7a1826; --panel-ink: #fff; --go: #7a1826; --go-ink: #fff;
+  --radius: 4px; --panel-radius: 4px; --body: 'Sofia Sans', sans-serif;
+  --display: 400 clamp(30px, 4.2vw, 40px)/1.1 'Yeseva One', serif; --brand: 400 24px/1.25 'Yeseva One', serif;
+  --hero: 400 clamp(42px, 5.7vw, 82px)/1.02 'Yeseva One', serif;
+  --plan-name: 700 30px 'Caveat'; --plan-note: 700 22px 'Caveat'; --plan-big: 700 38px 'Caveat';
+}
+[data-style='paper'] .guest { --go: #fff; --go-ink: #7a1826; }
+[data-style='paris'] {
+  --ground: #e4ece6; --ink: #10352a; --surface: #f6f8f5; --panel: #123d31; --panel-ink: #fff; --go: #d6b25e; --go-ink: #10241d;
+  --radius: 2px; --panel-radius: 2px; --body: 'Sofia Sans', sans-serif;
+  --display: 400 clamp(30px, 4.2vw, 42px)/1.15 'Limelight', serif; --brand: 400 25px/1.3 'Limelight', serif; --hero: var(--display);
+  --plan-name: 700 21px 'Sofia Sans'; --plan-note: 700 15px 'Sofia Sans'; --plan-big: 400 28px 'Limelight';
+}
+[data-style='trattoria'] {
+  --ground: #efd9a7; --ink: #2c3512; --surface: #fbf2dc; --panel: #33481a; --panel-ink: #fff; --go: #b8301a; --go-ink: #fff;
+  --radius: 10px; --panel-radius: 12px; --body: 'Sofia Sans', sans-serif;
+  --display: 700 clamp(30px, 4.2vw, 42px)/1.1 'Bodoni Moda', serif; --brand: 700 25px/1.25 'Bodoni Moda', serif; --hero: var(--display);
+  --plan-name: 700 21px 'Sofia Sans'; --plan-note: 700 15px 'Sofia Sans'; --plan-big: 700 28px 'Bodoni Moda';
+}
+[data-style='taverna'] {
+  --ground: #e6f0fa; --ink: #0b3d7a; --surface: #fff; --panel: #0b4f9c; --panel-ink: #fff; --go: #ffd447; --go-ink: #0b2f5e;
+  --radius: 14px; --panel-radius: 18px; --body: 'Sofia Sans', sans-serif;
+  --display: 400 clamp(32px, 4.4vw, 44px)/1.1 'Marcellus', serif; --brand: 400 27px/1.25 'Marcellus', serif; --hero: var(--display);
+  --plan-name: 700 21px 'Sofia Sans'; --plan-note: 700 15px 'Sofia Sans'; --plan-big: 400 30px 'Marcellus';
+}
+[data-style='pub'] {
+  --ground: #e6d8c3; --ink: #2f190d; --surface: #f5ecdc; --panel: #4a1420; --panel-ink: #f8ecd9; --go: #e0a83a; --go-ink: #2b140b;
+  --radius: 5px; --panel-radius: 8px; --body: 'Sofia Sans', sans-serif;
+  --display: 400 clamp(28px, 3.8vw, 38px)/1.15 'Alfa Slab One', serif; --brand: 400 22px/1.3 'Alfa Slab One', serif; --hero: var(--display);
+  --plan-name: 700 21px 'Sofia Sans'; --plan-note: 700 15px 'Sofia Sans'; --plan-big: 400 24px 'Alfa Slab One';
+}
+[data-style='diner'] {
+  --ground: #d4efee; --ink: #0f3d40; --surface: #fff; --panel: #0f5f63; --panel-ink: #fff; --go: #b81a30; --go-ink: #fff;
+  --radius: 14px; --panel-radius: 20px; --body: 'Sofia Sans', sans-serif;
+  --display: 400 clamp(30px, 4.2vw, 42px)/1.3 'Pacifico', cursive; --brand: 400 25px/1.5 'Pacifico', cursive; --hero: var(--display);
+  --plan-name: 700 21px 'Sofia Sans'; --plan-note: 700 15px 'Sofia Sans'; --plan-big: 400 24px 'Pacifico';
+}
+[data-style='trattoria'] .guest { --go: #ffd166; --go-ink: #33240a; }
+[data-style='diner'] .guest { --go: #fff; --go-ink: #a5162b; }
+[data-style] { --line: color-mix(in srgb, var(--ink) 22%, transparent); }
+
+@layer base {
+  html { background: var(--ground); color: var(--ink); scrollbar-gutter: stable; }
+  body { font-family: var(--body); font-size: 17px; line-height: 1.45; }
+  button, select, summary, [type='radio'], [type='checkbox'] { cursor: pointer; }
+  :disabled { cursor: default; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  /* A heading is only focused to announce a new page. */
+  h1:focus-visible { outline: none; }
+}
+
+@layer components {
+  .brand { font: var(--brand); }
+  @media (max-width: 639px) { .top-name { font-size: 21px; } [data-style='deck'] .top-name { font-size: 27px; } }
+  .display { font: var(--display); text-wrap: balance; }
+  .legend { display: block; margin-bottom: 8px; font-weight: 700; }
+  .guest { background: var(--panel); color: var(--panel-ink); border-radius: var(--panel-radius); padding: 24px 20px; }
+  .card { background: var(--surface); border-radius: var(--panel-radius); }
+  .notice { padding: 12px 16px; background: var(--surface); border: 2px solid var(--ink); border-radius: min(var(--radius), 12px); font-weight: 700; }
+  .field { width: 100%; min-height: 44px; padding: 0 10px; background: #fff; color: var(--ink); border: 1.5px solid var(--ink); border-radius: min(var(--radius), 10px); }
+  .field::placeholder { color: var(--ink); opacity: .7; }
+  .check { width: 20px; height: 20px; accent-color: var(--ink); }
+
+  .btn-go, .btn-line, .btn-solid, .btn-quiet, .btn-google, .btn-icon {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; border-radius: var(--radius);
+    &:disabled { opacity: .6; }
+  }
+  .btn-go { min-height: 52px; background: var(--go); color: var(--go-ink); font-size: 18px; }
+  .btn-line { min-height: 50px; border: 2px solid currentColor; }
+  .btn-solid { min-height: 44px; padding: 0 16px; background: var(--ink); color: #fff; }
+  .btn-quiet { min-height: 44px; padding: 0 14px; border: 1.5px solid currentColor; }
+  .btn-quiet:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 3px; }
+  .btn-icon { width: 44px; height: 44px; border: 1.5px solid currentColor; }
+  .btn-google { width: 100%; min-height: 52px; gap: 12px; background: #fff; color: #1f1f1f; border: 1.5px solid #747775; font-size: 18px; }
+
+  .tag { padding: 2px 10px; border: 1.5px solid currentColor; border-radius: 99px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .tag-seated { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tag-booked { background: #fff; }
+  .row { display: flex; width: 100%; min-height: 64px; align-items: center; gap: 12px; padding: 8px 20px; &:focus-visible { outline-offset: -4px; } }
+  .look { display: block; cursor: pointer; &:has(:checked) svg { outline: 4px solid var(--ink); } &:has(:focus-visible) svg { outline: 4px dashed var(--ink); } svg { outline-offset: 4px; border-radius: 4px; } }
+  /* Overlays sit above the page, so opening one never moves what is underneath. */
+  .sheet { width: min(460px, calc(100vw - 32px)); max-height: 88dvh; margin: auto; padding: 24px; overflow-y: auto; background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: min(var(--panel-radius), 16px);
+    &::backdrop { background: rgb(0 0 0 / .45); }
+    @media (max-width: 639px) { width: 100%; max-width: none; margin: auto 0 0; border-width: 2px 0 0; border-radius: min(var(--panel-radius), 20px) min(var(--panel-radius), 20px) 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  }
+  .toast { position: fixed; left: 50%; bottom: 28px; z-index: 40; width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 12px 20px; translate: -50% 0; background: var(--ink); color: #fff; font-weight: 700; border: 2px solid #fff; border-radius: min(var(--radius), 14px);
+    @media (max-width: 767px) { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  }
+  .skip { position: absolute; left: -999px; z-index: 30; padding: 12px; background: #fff; &:focus { left: 8px; top: 8px; } }
+
+  .side { display: grid; min-height: 48px; place-items: center; border: 1.5px solid currentColor; border-radius: var(--radius); &[aria-current] { background: var(--panel-ink); color: var(--panel); font-weight: 700; } }
+
+  /* Tabs across the top on a desktop, along the bottom within thumb reach on a phone. */
+  .tabs { display: flex; gap: 4px;
+    & a { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px; border-bottom: 3px solid transparent; white-space: nowrap; }
+    & a[aria-current] { border-color: currentColor; font-weight: 700; }
+    /* A hidden bold copy holds the width, so neighbours stay put when a tab is chosen. */
+    & .word { display: grid; justify-items: center; &::after { content: attr(data-text); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; } }
+    @media (max-width: 1099px) and (min-width: 768px) { & svg { display: none; } }
+    @media (max-width: 767px) {
+      position: fixed; inset: auto 0 0; z-index: 10; gap: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1.5px solid var(--ink);
+      & a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 60px; padding: 0 2px; border-bottom: 0; border-top: 4px solid transparent; font-size: 14px; }
+      & a:focus-visible { outline-offset: -4px; }
+    }
+  }
+
+  /* The evening at a glance: one bar per booking time. */
+  .evening { display: flex; gap: 3px;
+    & label { position: relative; flex: 1; min-width: 0; padding: 4px 0; cursor: pointer; text-align: center; border-radius: min(var(--radius), 8px); }
+    & .bar { display: flex; height: 40px; align-items: end; padding: 0 12%; }
+    & i { display: block; width: 100%; min-height: 3px; background: var(--ink); opacity: .45; transition: height .4s; }
+    & .when { display: block; font-size: 15px; font-weight: 700; }
+    & label:has(:checked) { background: var(--ink); color: #fff; }
+    & label:has(:checked) i { background: var(--ground); opacity: 1; }
+    & label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+    @media (max-width: 480px) { & .when { font-size: 13px; } }
+  }
+
+  /* Party sizes, days and times are radio buttons drawn differently in each style. */
+  .opt { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; }
+  .opt:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 2px; z-index: 1; }
+  .opt:has(:disabled) { cursor: default; }
+  .days { display: flex; gap: 6px; overflow-x: auto; margin: 0 -20px; padding: 4px 20px 10px; scrollbar-width: thin; scrollbar-color: currentColor transparent;
+    & .opt { flex: 0 0 58px; flex-direction: column; min-height: 80px; line-height: 1.25; }
+  }
+
+  :is([data-style='deck'], [data-style='app']) {
+    & :is(.party, .days) .opt { border: 1.5px solid var(--ink); border-radius: 3px; }
+    & .times { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; border-top: 2px solid var(--ink); }
+    & .times .opt { justify-content: space-between; padding: 0 8px; border-bottom: 1px solid #a9c3c6; }
+    & .times .t { font: 700 25px 'Sofia Sans Extra Condensed'; }
+    & .opt:has(:checked) { background: var(--ink); color: #fff; }
+    & .opt:has(:focus-visible) { outline-color: #b36b00; }
+    & .opt:has(:disabled) { color: #58727b; border-color: #a9c3c6; }
+  }
+  [data-style='garden'] {
+    & .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    & .times .s { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & .opt { background: #2f6b4c; border-radius: 22px; }
+    & .opt:has(:checked) { background: #fff; color: var(--ink); font-weight: 700; }
+    & .opt:has(:focus-visible) { outline-color: var(--go); }
+    & .opt:has(:disabled) { background: none; border: 2px dashed #ffffff99; text-decoration: line-through; }
+  }
+  [data-style='paper'] {
+    & .times { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+    & .times .opt { justify-content: space-between; padding: 0 4px; }
+    & .opt { border-bottom: 1px solid #c98a92; }
+    & .opt:has(:checked) { border-color: #fff; box-shadow: inset 0 -3px #fff; font-weight: 700; }
+    & .days .opt:has(:checked) { background: #fff; color: #7a1826; }
+    & .opt:has(:disabled) { color: #e3b9be; text-decoration: line-through; }
+  }
+
+  [data-style='paris'] {
+    & .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    & .times .s { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & .opt { border: 1px solid #d6b25e; border-radius: 2px; }
+    & .opt:has(:checked) { background: #d6b25e; color: #10241d; font-weight: 700; }
+    & .opt:has(:disabled) { color: #9dbaac; border-color: #3d6a5a; text-decoration: line-through; }
+  }
+  [data-style='trattoria'] {
+    & .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    & .times .s { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & .opt { background: #49612a; border-radius: 10px; }
+    & .opt:has(:checked) { background: #fbf2dc; color: #2c3512; font-weight: 700; }
+    & .opt:has(:disabled) { background: none; border: 2px dashed #ffffff80; text-decoration: line-through; }
+  }
+  [data-style='taverna'] {
+    & .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    & .times .s { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & .opt { border: 2px solid #ffffffb0; border-radius: 99px; }
+    & .days .opt { border-radius: 99px 99px 8px 8px; }
+    & .opt:has(:checked) { background: #fff; border-color: #fff; color: #0b3d7a; font-weight: 700; }
+    & .opt:has(:disabled) { color: #b6d2f2; border-style: dashed; text-decoration: line-through; }
+  }
+  [data-style='pub'] {
+    & .times { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+    & .times .opt { justify-content: space-between; padding: 0 8px; }
+    & .opt { border-bottom: 1px solid #e0a83a80; }
+    & .opt:has(:checked) { background: #e0a83a; color: #2b140b; font-weight: 700; border-radius: 5px; }
+    & .opt:has(:disabled) { color: #c9a4a9; text-decoration: line-through; }
+  }
+  [data-style='diner'] {
+    & .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    & .times .s { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    & .opt { background: #fff; color: #0f3d40; border-radius: 14px; box-shadow: 0 3px 0 #9fc4c6; }
+    & .opt:has(:checked) { background: #b81a30; color: #fff; font-weight: 700; box-shadow: 0 3px 0 #6e0f1d; }
+    & .opt:has(:disabled) { background: none; color: #cfe6e6; box-shadow: none; border: 2px dashed #ffffff80; text-decoration: line-through; }
+  }
+  /* An owner's own panel colour replaces the style's colours for the choices inside it. */
+  [data-custom] .guest { &:is(*) { --line: color-mix(in srgb, currentColor 30%, transparent); } }
+  [data-custom~='button'] .guest { --go: inherit; --go-ink: inherit; }
+  [data-custom~='panel'] .guest.guest {
+    & .opt { background: none; color: inherit; box-shadow: none; border: 1.5px solid color-mix(in srgb, var(--panel-ink) 55%, transparent); border-radius: min(var(--radius), 14px); }
+    & .opt:has(:checked) { background: var(--panel-ink); color: var(--panel); font-weight: 700; }
+    & .opt:has(:disabled) { border-style: dashed; text-decoration: line-through; opacity: .7; }
+    & .opt:has(:focus-visible) { outline-color: var(--panel-ink); }
+  }
+
+  .plan { user-select: none; overflow: visible;
+    & text { text-anchor: middle; }
+    & .plan-name { font: var(--plan-name); }
+    & .plan-name.long { font-size: 17px; }
+    & .plan-note { font: var(--plan-note); }
+    & .plan-kitchen { font: 400 20px var(--body); pointer-events: none; }
+    & .plan-area { font: 700 18px var(--body); pointer-events: none; }
+    & .ring { opacity: 0; transition: opacity .15s; }
+    & .ring.on { opacity: 1; }
+    & .pickable { cursor: pointer; outline: none; &:hover .ring { opacity: .45; } &:hover .ring.on, &:focus-visible .ring { opacity: 1; } &:focus-visible .ring { stroke-dasharray: 10 6; } }
+    &.compact .plan-name { font: var(--plan-big); }
+    &.compact .plan-kitchen { font-size: 28px; }
+  }
+  .plan-paper .plan-name.long { font-size: 24px; }
+
+  /* The product: a sidebar on a desktop, tabs within thumb reach on a phone. */
+  [data-style='app'] :is(.card, .guest) { border: 1px solid var(--line); }
+  .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 10; display: flex; width: 216px; flex-direction: column; gap: 2px; overflow-y: auto; padding: 16px 12px; background: var(--surface); border-right: 1px solid var(--line);
+    & a, & > button { display: flex; min-height: 44px; flex: none; align-items: center; gap: 10px; padding: 0 12px; border-radius: 8px; text-align: left; }
+    & a:hover, & > button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+    & a[aria-current] { background: var(--ink); color: #fff; font-weight: 700; }
+    @media (max-width: 767px) { display: none; }
+  }
+  .workspace { @media (min-width: 768px) { margin-left: 216px; } }
+  .phone-only { @media (min-width: 768px) { display: none !important; } }
+  .drawer { width: min(480px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; padding: 20px; overflow-y: auto; background: var(--surface); color: var(--ink); border: 0; border-left: 1px solid var(--line);
+    &::backdrop { background: rgb(9 20 32 / .45); }
+    @media (max-width: 639px) { width: 100%; height: auto; max-height: 92dvh; margin: auto 0 0; border-left: 0; border-top: 2px solid var(--ink); border-radius: 16px 16px 0 0; }
+  }
+  .bell { position: relative; flex: none; & .badge { position: absolute; top: -7px; right: -7px; } }
+  .badge { display: grid; min-width: 22px; height: 22px; place-items: center; padding: 0 5px; border-radius: 99px; background: var(--go); color: var(--go-ink); font-size: 13px; font-weight: 700; line-height: 1; }
+  .list > li + li { border-top: 1px solid var(--line); }
+  .savebar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0; background: var(--ground); border-top: 1px solid var(--line);
+    @media (max-width: 767px) { bottom: calc(64px + env(safe-area-inset-bottom)); }
+  }
+  .plan.editing { touch-action: none; & .pickable { cursor: grab; } }
+
+  /* Landing page. One plan stays on screen while the story scrolls past it. */
+  .hero { font: var(--hero); letter-spacing: -.01em; text-wrap: balance; }
+  .story { position: relative; }
+  .stage { position: sticky; top: 0; z-index: 5; padding: 12px 0 14px; background: var(--ground); }
+  .step { display: flex; min-height: 78svh; flex-direction: column; justify-content: center; padding: 40px 0; }
+  .step:last-child { padding-bottom: 16svh; }
+  /* On a phone the words start just under the room, so none of them begin hidden behind it. */
+  @media (max-width: 1023px) { .step { min-height: 58svh; justify-content: flex-start; padding: 24px 0; } }
+  /* A phone on its side has no height to spare for a pinned room. */
+  @media (max-width: 1023px) and (max-height: 500px) { .stage { position: relative; } }
+  .landing :is(p, li) { text-wrap: pretty; }
+  #try { scroll-margin-top: 8px; }
+  @media (min-width: 1024px) {
+    .story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 56px; }
+    .opening { grid-area: 1 / 1; min-height: calc(100svh - 70px); display: flex; flex-direction: column; justify-content: center; padding-bottom: 8svh; }
+    .steps { grid-area: 2 / 1; }
+    .stage { grid-area: 1 / 2 / span 2 / 2; align-self: start; height: calc(100svh - 68px); display: flex; flex-direction: column; justify-content: center; padding: 0; }
+    .step { min-height: 100svh; }
+  }
+  /* The 3D room reaches past its column without taking any extra space. */
+  .landing { overflow-x: clip; }
+  .sky { background: var(--ground); color: var(--ink); transition: background-color .9s, color .9s; }
+  .sky .stage { transition: background-color .9s; }
+  .sky.dark { --ink: #fff; --ground: #0a2733; &[data-look='garden'] { --ground: #0f2b1d; } &[data-look='paper'] { --ground: #330c14; } }
+  .room3d { position: relative;
+    & .canvas { position: absolute; inset: 0 -16px; pointer-events: none; opacity: 0; transition: opacity .7s; & canvas { display: block; }
+      /* Fades out at its edges, so a close-up never ends in a hard line. */
+      mask: linear-gradient(90deg, transparent, #000 12% 94%, transparent), linear-gradient(transparent, #000 7% 86%, transparent); mask-composite: intersect; }
+    & .canvas.on { opacity: 1; }
+    & .motion { position: absolute; right: 0; bottom: 0; background: var(--ground); color: var(--ink); }
+  }
+  @media (max-width: 1023px) { .room3d { height: clamp(190px, 30svh, 380px); display: grid; align-items: center; }
+    .room3d svg.plan { max-height: clamp(190px, 30svh, 380px); } }
+  @media (min-width: 1024px) {
+    .sky .stage { z-index: 0; background: none; }
+    .opening, .steps { position: relative; z-index: 1; }
+    .room3d { display: grid; height: min(66svh, 700px); align-items: center; }
+    .room3d .canvas { inset: -2% min(-24px, (1312px - 100vw) / 2) -9% -13%; }
+  }
+
+  /* Landing buttons are solid: they stand on an edge and press into the page. */
+  .landing :is(.btn-go, a.btn-line) { --edge: color-mix(in srgb, var(--go) 62%, #000); box-shadow: 0 6px 0 var(--edge); transition: translate .12s, box-shadow .12s;
+    &:hover { translate: 0 2px; box-shadow: 0 4px 0 var(--edge); }
+    &:active { translate: 0 6px; box-shadow: 0 0 0 var(--edge); }
+  }
+  .landing a.btn-line { --edge: currentColor; border-bottom-width: 2px; }
+  .prop { height: 330px; margin-bottom: 28px; display: grid; place-items: center; perspective: 1300px; }
+  .slab { transform-style: preserve-3d; background: var(--surface); color: var(--ink); border: 3px solid var(--ink); transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)); }
+  .phone .slab { --rx: 24deg; --ry: -26deg; --rz: 8deg; display: flex; flex-direction: column; width: 200px; height: 310px; padding: 34px 16px 16px; border-radius: 24px;
+    box-shadow: 1px 1px 0 var(--ink), 3px 2px 0 var(--ink), 5px 4px 0 var(--ink), 7px 5px 0 var(--ink), 9px 7px 0 var(--ink), 11px 8px 0 var(--ink), 34px 40px 40px rgb(0 0 0 / .28); }
+  .tablet .slab { --rx: 38deg; --ry: 14deg; --rz: -9deg; width: min(100%, 480px); padding: 16px; border-radius: 18px;
+    box-shadow: -1px 2px 0 var(--ink), -2px 4px 0 var(--ink), -3px 6px 0 var(--ink), -4px 8px 0 var(--ink), -5px 10px 0 var(--ink), -6px 12px 0 var(--ink), -24px 50px 40px rgb(0 0 0 / .28); }
+  .hand { transform-origin: 24px 24px; transition: transform 1.1s cubic-bezier(.3, 0, .2, 1); }
+}
+
+/* Motion shows what changed: each booking arrives in the manner of its style. All of it eases out the same way. */
+:root { --ease-out: cubic-bezier(.2, .8, .2, 1); --arrive: .7s; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.plan-deck, .plan-paris, .plan-trattoria, .plan-taverna, .plan-pub, .plan-diner) .arrive { animation: dock var(--arrive) var(--ease-out) both; }
+  .plan-garden .arrive .shape { animation: bloom var(--arrive) var(--ease-out) both; }
+  .plan-paper .arrive .crayon { animation: draw .9s var(--ease-out) both; }
+  @supports (animation-timeline: view()) { .slab { animation: lift linear both; animation-timeline: view(); animation-range: entry 10% cover 55%; } }
+}
+@media (prefers-reduced-motion: reduce) { .sky, .sky .stage, .room3d *, .landing a, .hand, .evening i { transition: none; } }
+@keyframes lift { from { transform: translateY(70px) rotateX(74deg) rotateY(0deg) rotateZ(calc(var(--rz) * -3)); } }
+@keyframes dock { from { transform: translateX(110px); opacity: 0; } }
+@keyframes bloom { from { transform: scale(0) rotate(-70deg); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
