@@ -60,7 +60,7 @@ export function Setup({ rid }: { rid: string }) {
         {step === 2 && <RoomEditor {...edit} />}
         {step === 3 && <Look {...edit} />}
       </section>
-      <div className="savebar mt-6">
+      <div className="savebar mt-6 max-md:bottom-0!">
         <button type="button" className={`btn-quiet ${step ? '' : 'invisible'}`} onClick={() => setStep(step - 1)}>Back</button>
         <button className="btn-go ml-auto min-h-11! px-6" disabled={saving}>{saving ? 'Creating…' : last ? 'Create restaurant' : 'Continue'}</button>
       </div>

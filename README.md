@@ -2,7 +2,9 @@
 
 Guests sign in and book a table on their phone. It appears on the owner's floor plan the same moment. One system, eight restaurant styles, and each owner can make their own.
 
-Built by [Minhajul Hasan](https://minhajhasan.com).
+**Live:** [table-booking-ff6ba.web.app](https://table-booking-ff6ba.web.app). You can try a booking on the landing page without an account.
+
+Built by [Minhajul Hasan](https://minhajhasan.com). A concept project: the restaurants in it are made up.
 
 ![The landing page: a headline beside a floor plan drawn as a ship's deck](docs/landing.png)
 
@@ -25,7 +27,7 @@ npm run dev
 
 Open http://localhost:5180. This uses your real Firebase project, so new accounts appear in the console under Authentication.
 
-To work without touching the real project, run `npm run dev:local`. It uses a local copy of Firebase, accepts any made-up email, and clears its data when it stops. It needs Java (`brew install openjdk` on a Mac).
+To work without touching the real project, run `npm run dev:local`. It uses a local copy of Firebase, accepts any made-up email, and clears its data when it stops. It needs Java (`brew install openjdk` on a Mac). If a page sticks on "Setting the tables…" after you open several addresses in a row, close the tab and open a new one. Chrome allows only six connections to the local copy. The live site isn't affected.
 
 | Command | What it does |
 |---|---|

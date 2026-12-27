@@ -2,6 +2,8 @@
 
 A portfolio project by Minhajul Hasan. The restaurants and guests in the screenshots are invented.
 
+[Try it live](https://table-booking-ff6ba.web.app). The landing page has a floor plan you can book on without an account.
+
 ## The problem
 
 Many small restaurants still take bookings by phone and write them in a paper diary. Calls arrive during service, the diary is in one place, and nothing stops two people being promised the same table.

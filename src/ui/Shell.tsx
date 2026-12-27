@@ -66,7 +66,7 @@ export function CustomerShell({ path, signedIn, banner, guarded, children }: { p
       {banner}
       <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-[1360px] items-center gap-6 px-4 sm:px-6">
-          <Link to="/" className="brand mr-auto" aria-label="Home page">Table booking</Link>
+          <Link to="/" className="brand mr-auto" aria-label="Table booking, home page">Table booking</Link>
           {signedIn && !banner && <Tabs items={customerNav} path={path} />}
           {signedIn && <NoticeBell />}
         </div>
